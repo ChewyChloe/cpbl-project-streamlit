@@ -1,13 +1,14 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-import requests
+from pathlib import Path
 import json
 
 st.set_page_config(page_title="球員介面", page_icon="🃏", layout="wide")
 
-JSON_URL = "https://raw.githubusercontent.com/ChewyChloe/cpbl-project/refs/heads/main/player_commentary.json"
-DATA_URL = "https://raw.githubusercontent.com/ChewyChloe/cpbl-project/d58371c954f80fac88be0eaf55943453dfe3ee0a/baseball_data.csv"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+COMMENTARY_PATH = PROJECT_ROOT / "player_commentary.json"
+STATS_PATH = PROJECT_ROOT / "baseball_data.csv"
 
 # 球員名單、照片
 TARGET_PLAYERS = ['江坤宇', '林立', '陳冠宇', '陳傑憲']
@@ -27,7 +28,7 @@ TEAM_FIX = {
 @st.cache_data
 def load_data():
     try:
-        df = pd.read_csv(DATA_URL)
+        df = pd.read_csv(STATS_PATH)
         numeric_cols = ['bat_AVG', 'bat_OPS', 'bat_HR', 'bat_SB', 'bat_RBI',
                         'pit_ERA', 'pit_W', 'pit_SO', 'pit_WHIP', 'pit_IP']
         for c in numeric_cols:
@@ -38,14 +39,8 @@ def load_data():
 
     commentaries = {}
     try:
-        response = requests.get(JSON_URL)
-        if response.status_code == 200:
-            commentaries = response.json()
-        else:
-            alt_url = JSON_URL.replace("/refs/heads/main/", "/main/")
-            response = requests.get(alt_url)
-            if response.status_code == 200:
-                commentaries = response.json()
+        with COMMENTARY_PATH.open(encoding="utf-8") as file:
+            commentaries = json.load(file)
     except Exception as e:
         pass
 

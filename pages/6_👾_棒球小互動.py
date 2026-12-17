@@ -1,32 +1,26 @@
 import time
-from io import BytesIO
+from pathlib import Path
 
-import requests
 import streamlit as st
 from PIL import Image
 from streamlit_image_coordinates import streamlit_image_coordinates
 
 st.set_page_config(page_title="小互動", page_icon="👾", layout="wide")
 
-BASE_URL = "https://raw.githubusercontent.com/ChewyChloe/cpbl-project/main/game"
-
-ASSET_VER = "2025-12-24-1"
-
-def v(url: str) -> str:
-    return f"{url}?v={ASSET_VER}"
+ASSET_DIR = Path(__file__).resolve().parents[1] / "assets" / "game"
 
 IMAGES = {
-    "BG": v(f"{BASE_URL}/playground.png"),
-    "P": v(f"{BASE_URL}/P.png"),
-    "C": v(f"{BASE_URL}/C.png"),
-    "1B": v(f"{BASE_URL}/1B.png"),
-    "2B": v(f"{BASE_URL}/2B.png"),
-    "3B": v(f"{BASE_URL}/3B.png"),
-    "SS": v(f"{BASE_URL}/SS.png"),
-    "LF": v(f"{BASE_URL}/LF.png"),
-    "CF": v(f"{BASE_URL}/CF.png"),
-    "RF": v(f"{BASE_URL}/RF.png"),
-    "Batter": v(f"{BASE_URL}/batter.png"),
+    "BG": ASSET_DIR / "playground.webp",
+    "P": ASSET_DIR / "P.webp",
+    "C": ASSET_DIR / "C.webp",
+    "1B": ASSET_DIR / "1B.webp",
+    "2B": ASSET_DIR / "2B.webp",
+    "3B": ASSET_DIR / "3B.webp",
+    "SS": ASSET_DIR / "SS.webp",
+    "LF": ASSET_DIR / "LF.webp",
+    "CF": ASSET_DIR / "CF.webp",
+    "RF": ASSET_DIR / "RF.webp",
+    "Batter": ASSET_DIR / "batter.webp",
 }
 
 players_data = {
@@ -102,13 +96,12 @@ st.markdown("""
 
 # 點擊判定
 @st.cache_data(show_spinner=False)
-def fetch_image(url: str, ver: str) -> Image.Image:
-    r = requests.get(url, timeout=20)
-    r.raise_for_status()
-    return Image.open(BytesIO(r.content)).convert("RGBA")
+def load_image(path: Path) -> Image.Image:
+    with Image.open(path) as image:
+        return image.convert("RGBA")
 
 def build_map(selected_role: str | None):
-    bg = fetch_image(IMAGES["BG"], ASSET_VER).resize((FIELD_W, FIELD_H))
+    bg = load_image(IMAGES["BG"]).resize((FIELD_W, FIELD_H))
     regions = {}
 
     for role, p in PLACEMENTS.items():
@@ -116,7 +109,7 @@ def build_map(selected_role: str | None):
         w = int(p["w"] * scale)
         h = int(p["h"] * scale)
 
-        sprite = fetch_image(IMAGES[role], ASSET_VER).resize((w, h))
+        sprite = load_image(IMAGES[role]).resize((w, h))
 
         x = int(p["left"] * FIELD_W)
         y = int(p["top"] * FIELD_H)
@@ -162,7 +155,7 @@ with right:
     if role:
         data = players_data[role]
 
-        st.image(IMAGES[role], width=180)
+        st.image(load_image(IMAGES[role]), width=180)
 
         st.markdown(f'<div class="char-name-tag">{data["name"]}</div>', unsafe_allow_html=True)
         box = st.empty()

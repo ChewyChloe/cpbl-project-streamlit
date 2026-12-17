@@ -6,6 +6,21 @@
 
 > Python 課程期末小組專題｜此倉庫為 Streamlit 展示版
 
+<!-- readme-screenshots:start -->
+## 畫面預覽
+
+使用倉庫歷史資料執行的實際畫面。
+
+**數據儀表板**
+
+<a href="docs/screenshots/cpbl-dashboard.png"><img src="docs/screenshots/cpbl-dashboard.png" alt="數據儀表板" width="900"></a>
+
+| 球員卡牌 | 像素球場 |
+| :---: | :---: |
+| <a href="docs/screenshots/cpbl-cards.png"><img src="docs/screenshots/cpbl-cards.png" alt="球員卡牌" width="430"></a> | <a href="docs/screenshots/cpbl-field.png"><img src="docs/screenshots/cpbl-field.png" alt="像素球場" width="430"></a> |
+
+<!-- readme-screenshots:end -->
+
 ## 可以玩什麼？
 
 | 功能 | 你可以試試看 |
